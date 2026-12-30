@@ -1,35 +1,51 @@
+<div align="center">
+
+<img src="buildsure-ui/public/favicon.svg" width="72" alt="">
+
 # BuildSure AI
 
 **Check HVAC submittals against your project requirements, and see the exact place in the document behind every result.**
 
-Upload the equipment schedule and the manufacturer's product data. BuildSure AI reads both, compares them unit by unit,
-and shows you what matches, what does not, and what needs a closer look. **You make every decision.**
+<img alt="Python 3.12" src="https://img.shields.io/badge/Python_3.12-3776AB?style=flat-square&logo=python&logoColor=white"> <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white"> <img alt="React 19" src="https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=white"> <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white"> <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white"> <img alt="LangGraph" src="https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white"> <img alt="Playwright tested" src="https://img.shields.io/badge/Playwright_tested-2EAD33?style=flat-square&logo=playwright&logoColor=white">
 
-![A review: the required value on top, the submitted value below, and the decision on the right](docs/images/review.png)
-
-[What you can do](#what-you-can-do) ·
+[What it does](#what-it-does) ·
 [Start the app](#start-the-app) ·
-[Your first review](#your-first-review) ·
-[Other tasks](#other-tasks) ·
-[Who can do what](#who-can-do-what) ·
+[First review](#your-first-review) ·
+[Screens](#screens) ·
+[Architecture](#architecture) ·
 [Limits](#know-the-limits) ·
 [Problems](#if-something-goes-wrong)
 
+<img src="docs/images/dashboard.webp" alt="The BuildSure AI dashboard">
+
+</div>
+
+Upload the equipment schedule and the manufacturer's product data. BuildSure AI reads both, compares them unit by unit, and shows
+you what matches, what does not, and what needs a closer look. **You make every decision.**
+
+> [!IMPORTANT]
 > **Trial version.** Use it for supervised trials, not as the only check. No mechanical expert has approved its rules yet,
 > and it can misread a value. Check every result against the document before you rely on it.
 
-## What you can do
+## What it does
 
 | Task | What you get |
 |---|---|
 | **Review a submittal** | Required and submitted values side by side, each linked to its page |
 | **Ask a question (RFI)** | A tracked question, from draft to official answer, with Word export |
 | **Compare drawing revisions** | Both versions side by side or overlaid, with a list of changes |
+| **Mark up drawings** | Shapes and notes on a sheet, which must be resolved or are only advice |
 | **List requirements** | Every specification clause with its page, for you to confirm |
 | **Count equipment (takeoff)** | Units found on floor plans and compared with the schedule |
 | **Estimate cost** | Your counts multiplied by your own prices, exported to Excel with formulas |
 | **Track clashes** | Issues imported from BCF or Navisworks, which you can turn into RFIs |
 | **Report** | PDF, Excel, Word or CSV |
+
+**Three ideas behind it**
+
+- **Every value has a source.** Click a value to see it highlighted on the page it came from.
+- **Fixed rules, not a language model, compare the values.** The same documents always give the same findings.
+- **Doubt goes to a person.** Each value is read twice. If the readings differ, it cannot pass on its own.
 
 ## Start the app
 
@@ -98,7 +114,7 @@ manufacturer. A specification is optional, but it helps.
 6. Open each finding, compare the two highlighted values, and decide.
 7. When you are done, click **Official decision** to approve the submittal, approve it as noted, or send it back.
 
-![The start page for a new review](docs/images/start-review.png)
+![The start page for a new review](docs/images/start-review.webp)
 
 ### What is checked
 
@@ -136,7 +152,7 @@ correct it. For older documents, click **Read specifications again**.
 **Takeoff.** Click **Count equipment**, then accept or reject each unit. Use **Add a missed unit** for anything without a printed
 tag. **Marked drawing** downloads the drawing with the counts on it.
 
-![Counted equipment compared with the schedule](docs/images/takeoff.png)
+![Counted equipment compared with the schedule](docs/images/takeoff.webp)
 
 **Estimates.** First add your prices to the **Price library**, by hand or from an Excel or CSV list. Use codes such as `VAV` or `FCU`
 so they match the counted equipment. Then click **New estimate** and **Fill from counts and prices**. Only accepted counts are used, and an approved
@@ -201,7 +217,317 @@ To try a role in the demo, sign in as `manager`, `engineer`, `reviewer`, `contra
 
 **Back up your work.** Stop the app, then copy the folder `buildsure-api/var`. It holds the database and all uploaded files.
 
-## For developers and administrators
+## Screens
+
+All pictures show the demo projects, which are synthetic. Click one to enlarge it.
+
+### Review submittals
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/review.webp"><img src="docs/images/review.webp" alt="Review workspace"></a><br><b>Review workspace</b><br>The required value above, the submitted value below, and your decision on the right.</td>
+<td width="50%" valign="top"><a href="docs/images/review-overview.webp"><img src="docs/images/review-overview.webp" alt="Overview of all units"></a><br><b>Overview of all units</b><br>Every check for every unit on one page.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/start-review.webp"><img src="docs/images/start-review.webp" alt="Start a review"></a><br><b>Start a review</b><br>Add documents, and the checklist shows what is still missing.</td>
+<td width="50%" valign="top"><a href="docs/images/submittal.webp"><img src="docs/images/submittal.webp" alt="Submittal"></a><br><b>Submittal</b><br>Where it stands, who is next, and whether a document has changed.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/submittals.webp"><img src="docs/images/submittals.webp" alt="Submittals board"></a><br><b>Submittals board</b><br>From draft to approved.</td>
+<td width="50%" valign="top"><a href="docs/images/queue.webp"><img src="docs/images/queue.webp" alt="Review queue"></a><br><b>Review queue</b><br>Every failed or uncertain finding that waits for a person.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/compliance.webp"><img src="docs/images/compliance.webp" alt="Compliance reviews"></a><br><b>Compliance reviews</b><br>Progress of each review across projects.</td>
+<td width="50%" valign="top"><a href="docs/images/equipment.webp"><img src="docs/images/equipment.webp" alt="Equipment"></a><br><b>Equipment</b><br>Scheduled and submitted values for each unit.</td>
+</tr>
+</table>
+
+### Documents and drawings
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/document.webp"><img src="docs/images/document.webp" alt="Document viewer"></a><br><b>Document viewer</b><br>Every value that was read, highlighted on the page.</td>
+<td width="50%" valign="top"><a href="docs/images/drawing-marks.webp"><img src="docs/images/drawing-marks.webp" alt="Drawing markup"></a><br><b>Drawing markup</b><br>Clouds, arrows and notes, with replies.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/drawing-compare.webp"><img src="docs/images/drawing-compare.webp" alt="Compare revisions"></a><br><b>Compare revisions</b><br>What was added, removed or changed between two versions.</td>
+<td width="50%" valign="top"><a href="docs/images/requirements.webp"><img src="docs/images/requirements.webp" alt="Requirements"></a><br><b>Requirements</b><br>Specification clauses, exactly as printed.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/requirement.webp"><img src="docs/images/requirement.webp" alt="Requirement and its source"></a><br><b>Requirement and its source</b><br>Confirm a clause while looking at it.</td>
+<td width="50%" valign="top"><a href="docs/images/documents.webp"><img src="docs/images/documents.webp" alt="Documents"></a><br><b>Documents</b><br>Every file, its type and whether it was read.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/upload.webp"><img src="docs/images/upload.webp" alt="Upload"></a><br><b>Upload</b><br>Several files at once, and a list of what needs attention.</td>
+<td width="50%"></td>
+</tr>
+</table>
+
+### Takeoff, estimates and coordination
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/takeoff.webp"><img src="docs/images/takeoff.webp" alt="Equipment takeoff"></a><br><b>Equipment takeoff</b><br>Counts per level, compared with the schedule.</td>
+<td width="50%" valign="top"><a href="docs/images/count.webp"><img src="docs/images/count.webp" alt="One counted unit"></a><br><b>One counted unit</b><br>See it on the drawing, then accept, correct or reject it.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/estimate.webp"><img src="docs/images/estimate.webp" alt="Estimate"></a><br><b>Estimate</b><br>Accepted counts, your prices, labor and tax.</td>
+<td width="50%" valign="top"><a href="docs/images/prices.webp"><img src="docs/images/prices.webp" alt="Price library"></a><br><b>Price library</b><br>Your own prices, entered by hand or imported.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/coordination.webp"><img src="docs/images/coordination.webp" alt="Coordination issues"></a><br><b>Coordination issues</b><br>Clashes imported from BIM programs.</td>
+<td width="50%" valign="top"><a href="docs/images/issue.webp"><img src="docs/images/issue.webp" alt="One issue"></a><br><b>One issue</b><br>Assign it, settle it, or prepare an RFI.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/parts.webp"><img src="docs/images/parts.webp" alt="Parts and cut list"></a><br><b>Parts and cut list</b><br>A read-only parts list from an IFC model.</td>
+<td width="50%"></td>
+</tr>
+</table>
+
+### RFIs, search and reports
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/rfis.webp"><img src="docs/images/rfis.webp" alt="RFI board"></a><br><b>RFI board</b><br>What is waiting, answered or closed.</td>
+<td width="50%" valign="top"><a href="docs/images/rfi.webp"><img src="docs/images/rfi.webp" alt="One RFI"></a><br><b>One RFI</b><br>The question, the answer and the steps in between.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/assistant.webp"><img src="docs/images/assistant.webp" alt="AI assistant"></a><br><b>AI assistant</b><br>Answers from project records, with links.</td>
+<td width="50%" valign="top"><a href="docs/images/search.webp"><img src="docs/images/search.webp" alt="Search"></a><br><b>Search</b><br>Finds words in documents, submittals and RFIs.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/reports.webp"><img src="docs/images/reports.webp" alt="Reports"></a><br><b>Reports</b><br>Software findings and human decisions are kept apart.</td>
+<td width="50%" valign="top"><a href="docs/images/activity.webp"><img src="docs/images/activity.webp" alt="Activity"></a><br><b>Activity</b><br>Who did what, and when.</td>
+</tr>
+</table>
+
+### Projects and administration
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/login.webp"><img src="docs/images/login.webp" alt="Sign in"></a><br><b>Sign in</b><br>With optional two-step verification.</td>
+<td width="50%" valign="top"><a href="docs/images/projects.webp"><img src="docs/images/projects.webp" alt="Projects"></a><br><b>Projects</b><br>All projects and their results.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/project.webp"><img src="docs/images/project.webp" alt="Project overview"></a><br><b>Project overview</b><br>Details, results and team.</td>
+<td width="50%" valign="top"><a href="docs/images/team.webp"><img src="docs/images/team.webp" alt="Team members"></a><br><b>Team members</b><br>Give each person a role.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/permissions.webp"><img src="docs/images/permissions.webp" alt="Permissions"></a><br><b>Permissions</b><br>What each role may do.</td>
+<td width="50%" valign="top"><a href="docs/images/settings.webp"><img src="docs/images/settings.webp" alt="Settings"></a><br><b>Settings</b><br>Organization, rules, services and audit log.</td>
+</tr>
+</table>
+
+### Dark mode and phone
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/images/dashboard-dark.webp"><img src="docs/images/dashboard-dark.webp" alt="Dark dashboard"></a><br><b>Dark dashboard</b><br>Follows your system, or choose it yourself.</td>
+<td width="50%" valign="top"><a href="docs/images/review-dark.webp"><img src="docs/images/review-dark.webp" alt="Dark review workspace"></a><br><b>Dark review workspace</b><br>Documents keep their own colors.</td>
+</tr>
+</table>
+
+<p align="center">
+<img src="docs/images/dashboard-mobile.webp" width="30%" alt="Dashboard on a phone">
+<img src="docs/images/submittals-mobile.webp" width="30%" alt="Submittals on a phone">
+<img src="docs/images/takeoff-mobile.webp" width="30%" alt="Takeoff on a phone">
+</p>
+
+## Architecture
+
+### The whole system
+
+The website talks only to the API. The API answers at once and leaves slow work, such as reading a PDF, to a worker. Dashed parts are
+optional and are off until you set them up.
+
+```mermaid
+flowchart TB
+  person(["You, in a browser"])
+  other(["Other AI programs"])
+  ui["Website: buildsure-ui<br/>React, PDF viewer with highlights"]
+  api["API: buildsure-api<br/>sign-in, permissions, records"]
+  mcp["MCP server<br/>read only"]
+  clam["ClamAV<br/>malware scan"]
+  llm["Ollama<br/>local language model"]
+  files[("Files<br/>original PDFs and models")]
+  db[("Database<br/>records and job queue")]
+  redis["Redis<br/>wakes the worker"]
+  worker["Worker<br/>reads PDFs, counts equipment"]
+  rules["Compliance rules<br/>fixed code, versioned"]
+
+  person --> ui --> api
+  other -.-> mcp -.-> db
+  api -.-> clam
+  api -.-> llm
+  api --> files
+  api --> db
+  api -.-> redis
+  files --> worker
+  db <--> worker
+  redis -.-> worker
+  worker --> rules
+
+  classDef main fill:#1d4ed8,stroke:#1e3a8a,color:#ffffff
+  classDef store fill:#0f766e,stroke:#134e4a,color:#ffffff
+  classDef optional fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-dasharray:5 5
+  class ui,api,worker,rules main
+  class db,files store
+  class clam,redis,llm,mcp,other optional
+```
+
+### How a document becomes a finding
+
+```mermaid
+flowchart TD
+  pdf["PDF uploaded"] --> valid{"Valid PDF, within limits,<br/>no password?"}
+  valid -- No --> refused["Refused, with the reason"]
+  valid -- Yes --> read["1. Read<br/>pdfplumber for text and tables, OCR for scans"]
+  read --> check["2. Read again<br/>PDFium and OCR of the page image"]
+  check --> same{"Same value?"}
+  same -- Yes --> verified["Verified value"]
+  same -- No --> flagged["Flagged value"]
+  verified --> save["3. Save the value<br/>with its page and position"]
+  flagged --> save
+  save --> compare["4. Compare with the requirements<br/>units and rating conditions included"]
+  compare --> pass["Pass"]
+  compare --> fail["Fail"]
+  compare --> review["Needs review"]
+  compare --> na["Not applicable"]
+  fail --> human["A person must decide"]
+  review --> human
+  pass --> spot["Listed, for you to spot-check"]
+```
+
+A flagged value never leads to a pass by itself. It goes to **Needs review**.
+
+### The agents
+
+Four agents run in a fixed order as a LangGraph graph. No language model chooses the steps, extracts a value or decides a finding.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant A as API
+  participant Q as Job queue
+  participant S as Supervisor
+  participant D as Document agent
+  participant V as Verification agent
+  participant H as HVAC compliance agent
+
+  P->>A: Upload documents and start a review
+  A->>Q: Save the record and its job together
+  A-->>P: Accepted, reading has started
+  Q->>S: Next job
+  S->>D: Read the file
+  D-->>S: Values with page and position
+  S->>V: Read every value a second time
+  V-->>S: Verified or flagged
+  S->>S: Save pages and values
+  S->>H: Check the waiting submittals
+  H-->>S: Findings with evidence
+  S-->>P: Notification that findings are ready
+  P->>A: Decide each finding, then the submittal
+```
+
+### The life of a submittal
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  state "Draft" as draft
+  state "Being checked" as checking
+  state "Needs a decision" as review
+  state "Approved" as approved
+  state "Sent back" as back
+  state "New revision" as revision
+
+  [*] --> draft
+  draft --> checking: send for review
+  checking --> review: findings ready
+  review --> approved: approved, or approved as noted
+  review --> back: resubmission required, or rejected
+  back --> revision: contractor updates it
+  revision --> checking: send again
+  approved --> [*]
+```
+
+### The main records
+
+The database has 47 tables. These are the ones that carry a decision back to its source.
+
+```mermaid
+erDiagram
+  ORGANIZATION ||--o{ PROJECT : owns
+  PROJECT ||--o{ DOCUMENT : has
+  DOCUMENT ||--|{ DOCUMENT_REVISION : "keeps every"
+  DOCUMENT_REVISION ||--o{ EXTRACTED_VALUE : contains
+  DOCUMENT_REVISION ||--o{ REQUIREMENT : lists
+  DOCUMENT_REVISION ||--o{ TAKEOFF_ITEM : shows
+  PROJECT ||--o{ SUBMITTAL : has
+  SUBMITTAL ||--o{ COMPLIANCE_RUN : "is checked by"
+  COMPLIANCE_RUN ||--o{ FINDING : produces
+  FINDING ||--o{ FINDING_EVIDENCE : "is based on"
+  FINDING_EVIDENCE }o--|| EXTRACTED_VALUE : "points to"
+  FINDING ||--o{ DECISION : receives
+  PROJECT ||--o{ RFI : has
+  PROJECT ||--o{ ESTIMATE : has
+  PROJECT ||--o{ COORDINATION_ISSUE : has
+```
+
+### Built with
+
+| Part | Technology |
+|---|---|
+| Website | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query and Table, Radix UI, Recharts, PDF.js |
+| API | Python 3.12, FastAPI, SQLAlchemy, Alembic, Pydantic |
+| Reading documents | pdfplumber, PDFium, RapidOCR, OpenCV |
+| Agents | LangGraph; Deep Agents, Ollama and MCP are optional |
+| Models and exports | ifcopenshell, openpyxl, python-docx, ReportLab, pypdf |
+| Storage | PostgreSQL, or SQLite for development; a folder or an S3-compatible server for files |
+| Tests | pytest, Vitest, Playwright, axe |
+
+### Folders
+
+```text
+buildsure-api/            Python server
+  app/agents/             supervisor and three specialists
+  app/extraction/         reading and verifying PDFs
+  app/rules/              compliance rules
+  app/requirements/       specification clauses
+  app/takeoff/            counting, prices and estimates
+  app/coordination/       BCF, Navisworks and IFC import
+  migrations/             database changes
+  tests/
+buildsure-ui/             React website
+  src/features/           one folder per screen
+  e2e/                    browser tests
+docs/images/              pictures in this file
+docker-compose.yml        server installation, not tested yet
+```
+
+## Security
+
+- Passwords are stored as Argon2 hashes. Sign-in locks after repeated wrong attempts, and two-step verification is available.
+- The session is kept in an `HttpOnly` cookie, which scripts on the page cannot read.
+- The API checks the person's role on every request. Hidden buttons are only a convenience.
+- Uploads are checked for type, size, password and page count. Malware scanning works through ClamAV once it is set up.
+- An audit log records who did what. Corrections add a new record and keep the old one.
+- No cloud AI service is used. The optional language model runs on your own machine.
+
+## Tests
+
+Results on 30 December 2026:
+
+| Tests | Passed |
+|---|---|
+| API, including access and security | 415 |
+| Website units and components | 41 |
+| Browser, covering the main workflows and every page in light, dark, tablet and phone form | 48 |
+
+What has not been tested yet is listed in [Progress](DEVELOPMENT_PROGRESS.md).
+
+## More documentation
 
 | Document | Contents |
 |---|---|
@@ -211,3 +537,7 @@ To try a role in the demo, sign in as `manager`, `engineer`, `reviewer`, `contra
 | [Decisions](buildsure-api/docs/decisions/README.md) | Why it was built this way |
 
 [`docker-compose.yml`](docker-compose.yml) describes a server installation with PostgreSQL. It has not been started or tested yet.
+
+## Licence
+
+No licence has been chosen yet, so all rights are reserved. Please ask the owner before you reuse the code.
