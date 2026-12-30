@@ -17,6 +17,8 @@
 [Limits](#know-the-limits) ·
 [Problems](#if-something-goes-wrong)
 
+<img src="docs/images/login-dark.webp" alt="The BuildSure AI sign-in page">
+
 <img src="docs/images/dashboard.webp" alt="The BuildSure AI dashboard">
 
 </div>
@@ -106,8 +108,6 @@ Use two terminals, both opened in this folder. Keep them open while you work.
 
 - Click **Try Demo Project**, which needs no password, or
 - enter the email `admin@demo.buildsure.example` and the password `demo-password-2026`.
-
-![The sign-in page](docs/images/login-dark.webp)
 
 After you sign in, the dashboard opens. The menu on the left leads to everything else.
 
