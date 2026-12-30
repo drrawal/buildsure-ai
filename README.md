@@ -104,8 +104,16 @@ Use two terminals, both opened in this folder. Keep them open while you work.
 
 **3. Open <http://localhost:5173>** and sign in:
 
-- Email: `admin@demo.buildsure.example`
-- Password: `demo-password-2026`
+- Click **Try Demo Project**, which needs no password, or
+- enter the email `admin@demo.buildsure.example` and the password `demo-password-2026`.
+
+![The sign-in page](docs/images/login-dark.webp)
+
+After you sign in, the dashboard opens. The menu on the left leads to everything else.
+
+![The dashboard after signing in](docs/images/dashboard-dark.webp)
+
+The sun and moon switch at the top right of the sign-in page changes between light and dark.
 
 To stop the app, press **Ctrl + C** in both terminals. Your data is kept.
 
