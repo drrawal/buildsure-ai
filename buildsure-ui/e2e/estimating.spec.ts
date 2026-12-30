@@ -1,0 +1,118 @@
+import { expect, get, projectId, signIn, test } from './helpers'
+
+interface Item { id: string; count_id: string; tag: string; state: string; level: string }
+const northgate = async (page: Parameters<typeof projectId>[0]) => projectId(page, 'P-1063')
+
+test('count, review and estimate a level, then approve it', async ({ page }) => {
+  await signIn(page, 'engineer')
+  const id = await northgate(page)
+  await page.goto(`/projects/${id}/takeoff`)
+  await expect(page.getByRole('heading', { name: 'In a schedule, not on a plan' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'VAV-4-04' })).toBeVisible()
+
+  // Reject one with a reason, through the drawing.
+  await page.getByRole('row', { name: /EF-4/ }).click()
+  const drawer = page.getByRole('dialog')
+  await expect(drawer.getByRole('group', { name: 'Evidence highlights' }).locator('rect').first()).toBeVisible()
+  await expect(drawer.getByRole('button', { name: 'Reject' })).toBeDisabled()
+  await drawer.getByLabel('Reason to reject').selectOption('NOT_IN_SCOPE')
+  await drawer.getByRole('button', { name: 'Reject' }).click()
+  await expect(drawer).toBeHidden()
+  await expect(page.getByRole('row', { name: /EF-4/ })).toContainText('Rejected')
+
+  // Accept the rest of Level 4 together.
+  await page.getByRole('combobox', { name: 'State' }).selectOption('PROPOSED')
+  await page.getByRole('checkbox', { name: 'Select all rows on this page' }).check()
+  await page.getByRole('button', { name: 'Accept', exact: true }).click()
+  await expect(page.getByText('No count matches these filters')).toBeVisible()
+
+  await page.goto(`/projects/${id}/estimates`)
+  await page.getByRole('button', { name: 'New estimate' }).click()
+  await page.getByRole('dialog').getByLabel('Name').fill('Level price')
+  await page.getByRole('button', { name: 'Create' }).click()
+  await expect(page.getByRole('heading', { name: 'Level price' })).toBeVisible()
+  await page.getByRole('button', { name: 'Fill from counts and prices' }).click()
+  await expect(page.getByRole('textbox', { name: 'Equipment per unit, line 2' })).toBeVisible()
+  await page.getByRole('button', { name: 'Add a line' }).click()
+  const last = await page.getByRole('textbox', { name: /^Description, line/ }).count()
+  const line = (what: string) => page.getByRole('textbox', { name: `${what}, line ${last}` })
+  await line('Description').fill('Duct')
+  await line('Quantity').fill('10')
+  await line('Material per unit').fill('abc')
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
+  await line('Material per unit').fill('12.345')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByRole('row').nth(last)).toContainText('123.45')
+
+  const file = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Excel' }).click()
+  expect((await file).suggestedFilename()).toBe('Level price.xlsx')
+
+  await page.getByRole('button', { name: 'Approve', exact: true }).click()
+  const ask = page.getByRole('dialog')
+  const checked = ask.getByRole('checkbox', { name: 'I have checked these points' })
+  if (await checked.count()) await checked.check()
+  await ask.getByRole('button', { name: 'Approve' }).click()
+  await expect(page.getByText('Quantities and prices are fixed.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add a line' })).toHaveCount(0)
+})
+
+test('add a unit that has no tag by marking the sheet', async ({ page }) => {
+  await signIn(page, 'manager')
+  const id = await northgate(page)
+  await page.goto(`/projects/${id}/takeoff`)
+  await page.getByRole('button', { name: 'Add a missed unit' }).click()
+  const drawer = page.getByRole('dialog')
+  await expect(drawer.getByRole('button', { name: 'Add unit' })).toBeDisabled()
+  await drawer.getByRole('button', { name: /^Mark the unit/ }).click({ position: { x: 120, y: 120 } })
+  await expect(drawer.getByRole('status')).toHaveText('Marked on page 1.')
+  await drawer.getByLabel('Equipment').selectOption('UH')
+  await drawer.getByLabel('Room').fill('Stair 2')
+  await drawer.getByRole('button', { name: 'Add unit' }).click()
+  await expect(drawer).toBeHidden()
+  await expect(page.getByRole('row', { name: /ME-UH-001/ })).toContainText('Accepted')
+  const items = (await get<{ items: Item[] }>(page, `/takeoff?project_id=${id}`)).items
+  expect(items.find((i) => i.count_id === 'ME-UH-001')?.level).toBe('Level 3')
+})
+
+test('review a requirement next to its place in the specification', async ({ page }) => {
+  await signIn(page, 'reviewer')
+  await page.goto(`/projects/${await northgate(page)}/requirements`)
+  await page.getByRole('combobox', { name: 'Topic' }).selectOption('LEAKAGE')
+  await page.getByRole('row', { name: /2 percent of design airflow/ }).click()
+  const drawer = page.getByRole('dialog')
+  await expect(drawer.getByRole('group', { name: 'Evidence highlights' }).locator('rect').first()).toBeVisible()
+  await expect(drawer.getByRole('button', { name: 'Does not apply' })).toBeDisabled()
+  await drawer.getByRole('button', { name: 'Confirm' }).click()
+  await expect(page.getByRole('row', { name: /2 percent of design airflow/ })).toContainText('Confirmed')
+})
+
+test('import clashes, settle one and prepare an RFI', async ({ page }) => {
+  await signIn(page, 'engineer')
+  await page.goto(`/projects/${await projectId(page, 'P-1057')}/coordination`)
+  const clash = (guid: string, name: string) => `<clashresult guid="${guid}" name="${name}" status="new" distance="-0.1"><gridlocation>A-1</gridlocation></clashresult>`
+  const report = (body: string) => Buffer.from(`<exchange units="m"><batchtest><clashtests><clashtest name="Pipe vs Beam"><clashresults>${body}</clashresults></clashtest></clashtests></batchtest></exchange>`)
+  const send = (body: string) => page.getByLabel('Model or issue file').setInputFiles({ name: 'clash.xml', mimeType: 'text/xml', buffer: report(body) })
+  await send(clash('1', 'First') + clash('2', 'Second'))
+  await page.getByRole('row', { name: /First/ }).click()
+  const drawer = page.getByRole('dialog')
+  await expect(drawer.getByText('100 mm')).toBeVisible()
+  await drawer.getByRole('button', { name: 'Prepare an RFI' }).click()
+  await expect(drawer.getByRole('link', { name: 'Open the RFI' })).toBeVisible()
+  await drawer.getByLabel('Status', { exact: true }).selectOption('RESOLVED')
+  await expect(drawer.getByRole('button', { name: 'Save' })).toBeDisabled()
+  await drawer.getByLabel('Note').fill('Pipe moved up')
+  await drawer.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('row', { name: /First/ })).toContainText('Resolved')
+  await send(clash('1', 'First'))
+  await expect(page.getByRole('row', { name: /First/ })).toContainText('Back again')
+  await expect(page.getByRole('row', { name: /Second/ })).toContainText('Not in the newest file')
+})
+
+test('people without the right see no prices and no edit buttons', async ({ page }) => {
+  await signIn(page, 'viewer')
+  await page.goto(`/projects/${await northgate(page)}/takeoff`)
+  await expect(page.getByRole('row', { name: /VAV-3-01/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Estimates' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Count again|Add a missed unit/ })).toHaveCount(0)
+})

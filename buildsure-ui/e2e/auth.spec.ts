@@ -1,0 +1,67 @@
+import { expect, PASSWORD, signIn, test } from './helpers'
+
+test('sign in returns to the requested page, and sign out ends the session', async ({ page }) => {
+  await page.goto('/rfis')
+  await expect(page).toHaveURL('/login')
+  await page.getByLabel('Email').fill('reviewer@demo.buildsure.example')
+  await page.getByLabel('Password').fill('wrong password')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL('/rfis')
+  await expect(page.getByRole('heading', { name: 'RFI Management' })).toBeVisible()
+  await expect(page.getByText('Meridian Builders (Demo)')).toBeVisible()
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  await expect(page).toHaveURL('/login')
+  await page.goto('/')
+  await expect(page).toHaveURL('/login')
+})
+
+test('without email delivery the reset page says who can help', async ({ page }) => {
+  await page.goto('/forgot-password')
+  await page.getByLabel('Email').fill('nobody@example.com')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('main')).toContainText('Ask your administrator')
+})
+
+test('roles limit what is offered and what the server allows', async ({ page }) => {
+  await signIn(page, 'viewer')
+  await page.goto('/submittals')
+  await expect(page.getByRole('table')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'New submittal' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Team members' })).toHaveCount(0)
+  await page.goto('/team')
+  await expect(page.getByRole('alert')).toBeVisible()
+  const refused = await page.request.post('/api/v1/submittals', { headers: { origin: 'http://localhost:5174' }, data: {} })
+  expect([403, 422]).toContain(refused.status())
+})
+
+test('when the server fails the page says so and shows no data', async ({ page, problems }) => {
+  await signIn(page, 'engineer')
+  await page.route('**/api/v1/submittals*', (r) => r.fulfill({ status: 503, json: {} }))
+  await page.goto('/submittals')
+  await expect(page.getByRole('alert')).toContainText('could not complete')
+  await expect(page.getByRole('table')).toHaveCount(0)
+  problems.length = 0 // the 503 above is deliberate
+})
+
+test('a token for another program reads through MCP until it is ended', async ({ page, request }) => {
+  await signIn(page, 'engineer')
+  await page.goto('/profile')
+  await page.getByLabel('Program name').fill('Office assistant')
+  await page.getByRole('button', { name: 'Create token' }).click()
+  const token = await page.getByRole('textbox', { name: 'New token' }).inputValue()
+  const url = await page.getByRole('textbox', { name: 'Server address' }).inputValue()
+  const list = () => request.post(url, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json, text/event-stream' }, data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_projects', arguments: {} } } })
+  const answer = await list()
+  expect(answer.status()).toBe(200)
+  expect(await answer.text()).toContain('Riverside Medical')
+  await page.reload()
+  await expect(page.getByRole('textbox', { name: 'New token' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'End Office assistant' }).click()
+  await page.getByRole('button', { name: 'End token' }).click()
+  await expect(page.getByText('Office assistant')).toHaveCount(0)
+  expect((await list()).status()).toBe(401)
+})

@@ -1,0 +1,87 @@
+# One-machine installation. Copy .env.example to .env and set the values first.
+# Written for a pilot; it has not been run yet because Docker was not available during development.
+x-api: &api
+  build: ./buildsure-api
+  environment: &env
+    BUILDSURE_ENV: production
+    BUILDSURE_DATABASE_URL: postgresql+psycopg://buildsure:${POSTGRES_PASSWORD:?set it in .env}@db:5432/buildsure
+    BUILDSURE_ALLOWED_ORIGINS: '["${PUBLIC_URL:?set it in .env}"]'
+    BUILDSURE_PUBLIC_UI_URL: ${PUBLIC_URL}
+    BUILDSURE_RUN_WORKER_IN_API: "false"
+    BUILDSURE_STORAGE: s3
+    BUILDSURE_S3_ENDPOINT: files:9000
+    BUILDSURE_S3_ACCESS_KEY: buildsure
+    BUILDSURE_S3_SECRET_KEY: ${MINIO_PASSWORD:?set it in .env}
+    BUILDSURE_S3_SECURE: "false" # only inside this private network
+    BUILDSURE_CLAMAV_HOST: clamav
+    BUILDSURE_REDIS_URL: redis://redis:6379/0
+    BUILDSURE_OLLAMA_URL: ${OLLAMA_URL:-}
+    BUILDSURE_OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
+    BUILDSURE_EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+    BUILDSURE_DEEP_AGENT: ${DEEP_AGENT:-false}
+    BUILDSURE_MCP_ENABLED: ${MCP_ENABLED:-false}
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: buildsure
+      POSTGRES_DB: buildsure
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -U, buildsure]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+  files:
+    # Check for a maintained image and its licence (AGPL) before real use. Any S3-compatible server works.
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    command: [server, /data]
+    environment:
+      MINIO_ROOT_USER: buildsure
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+    volumes: [objects:/data]
+    healthcheck:
+      test: [CMD, mc, ready, local]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+  redis:
+    # Only wakes the workers. Jobs are kept in PostgreSQL, so nothing here needs a backup.
+    image: redis:8-alpine
+    restart: unless-stopped
+  clamav:
+    # Scans uploads. The first start downloads its signatures and takes some minutes; it needs about 2 GB of memory.
+    image: clamav/clamav:stable
+    volumes: [signatures:/var/lib/clamav, "./clamd.conf:/etc/clamav/clamd.conf:ro"]
+    healthcheck:
+      test: [CMD, clamdcheck.sh]
+      interval: 30s
+      start_period: 10m
+      retries: 10
+    restart: unless-stopped
+  migrate:
+    <<: *api
+    command: [python, -m, app.cli, migrate]
+    depends_on: { db: { condition: service_healthy } }
+  api:
+    <<: *api
+    depends_on: &ready
+      migrate: { condition: service_completed_successfully }
+      files: { condition: service_healthy }
+      redis: { condition: service_started }
+    restart: unless-stopped
+  worker:
+    <<: *api
+    command: [python, -m, app.cli, worker]
+    depends_on: *ready
+    restart: unless-stopped
+  ui:
+    build: ./buildsure-ui
+    # Only this machine can reach it. Put an HTTPS proxy in front before anyone else uses it.
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [api]
+    restart: unless-stopped
+
+volumes: { db: {}, objects: {}, signatures: {} }

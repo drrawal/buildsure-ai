@@ -1,0 +1,217 @@
+import { expect, get, mainSubmittal, projectId, signIn, test, type Doc } from './helpers'
+
+test('a reviewer checks a finding against its source, decides, and corrects a value', async ({ page }) => {
+  await signIn(page, 'engineer')
+  const id = await mainSubmittal(page)
+  await page.goto(`/submittals/${id}/review`)
+  const findings = page.getByRole('region', { name: 'Findings' })
+  const finding = page.getByRole('region', { name: 'Finding', exact: true })
+  const sources = page.getByRole('region', { name: 'Source documents' })
+  await expect(page.getByText('Provisional results')).toBeVisible()
+
+  await findings.getByRole('searchbox').fill('RTU-1 airflow')
+  const row = findings.getByRole('button', { name: /Fail .*airflow/i }).first()
+  await row.click()
+  await expect(finding.getByText('5,000 cfm').first()).toBeVisible()
+  // The requirement and the submitted value are on screen together, each with its highlighted source.
+  for (const name of ['Required', 'Submitted']) await expect(sources.getByRole('region', { name, exact: true }).locator('rect[data-active]')).toBeInViewport()
+
+  await finding.getByRole('button', { name: 'Reject finding' }).click()
+  await expect(finding.getByRole('alert')).toContainText('Explain')
+  await finding.getByRole('textbox', { name: 'Decision comment' }).fill('Browser test comment')
+  // Other tests may change a rule or confirm a match at this moment. Then the page shows the newest version, and one more press decides on it.
+  await expect(async () => {
+    if (/Supply airflow/.test((await finding.getByRole('heading', { level: 2 }).textContent()) ?? '')) await finding.getByRole('button', { name: 'Reject finding' }).click()
+    await expect(finding.getByRole('heading', { level: 2 })).not.toContainText('Supply airflow', { timeout: 3000 })
+  }).toPass()
+  await row.click()
+  await expect(finding.getByText('Browser test comment')).toBeVisible()
+
+  await finding.getByRole('button', { name: /Rule, history/ }).click()
+  await expect(page.getByRole('dialog')).toContainText('Browser test comment')
+  await page.keyboard.press('Escape')
+
+  await finding.locator('div').filter({ hasText: /^Submitted/ }).getByRole('button', { name: /^Correct/ }).first().click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('textbox', { name: /^Value/ }).fill('5000')
+  await dialog.getByRole('textbox', { name: /^Reason/ }).fill('Browser test correction')
+  await dialog.getByRole('button', { name: 'Save correction' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(finding.getByText('was 4800 cfm')).toBeVisible()
+})
+
+test('a finding that was checked again meanwhile is loaded anew, and the comment is kept', async ({ page }) => {
+  await signIn(page, 'engineer')
+  const project = await projectId(page, 'P-1042')
+  const documents = await get<Doc[]>(page, `/documents?project_id=${project}`)
+  const send = (path: string, data: object = {}) => page.request.post(`/api/v1${path}`, { headers: { origin: 'http://localhost:5174' }, data })
+  const created = await send('/submittals', { project_id: project, number: 'AGAIN-1', title: 'Checked again', documents: ['PRODUCT_DATA', 'SCHEDULE'].map((role) => ({ role, revision_id: documents.find((d) => d.category === role)?.latest.id })) })
+  const { id } = (await created.json()) as { id: string }
+  expect((await send(`/submittals/${id}/submit`)).ok()).toBe(true)
+  await page.goto(`/submittals/${id}/review`)
+  const finding = page.getByRole('region', { name: 'Finding', exact: true })
+  const title = await finding.getByRole('heading', { level: 2 }).textContent()
+  await finding.getByRole('textbox', { name: 'Decision comment' }).fill('Not acceptable')
+  // The first answer is the one the server gives when the finding was replaced a moment ago.
+  await page.route('**/api/v1/reviews/*/decision', (r) => r.fulfill({ status: 409, json: { error: { code: 'stale_finding', message: 'This finding was just checked again.', fields: {} } } }), { times: 1 })
+  const reloaded = page.waitForResponse((r) => r.url().includes('/compliance/results'))
+  await finding.getByRole('button', { name: 'Reject finding' }).click()
+  await expect(page.getByText('This finding was just checked again.')).toBeVisible()
+  await reloaded
+  await expect(finding.getByRole('textbox', { name: 'Decision comment' })).toHaveValue('Not acceptable')
+  // Another test may change a rule at this moment. Then the page shows the newest version once more, and one more press decides.
+  await expect(async () => {
+    const heading = finding.getByRole('heading', { level: 2 })
+    if ((await heading.textContent()) === title) await finding.getByRole('button', { name: 'Reject finding' }).click()
+    await expect(heading).not.toHaveText(title ?? '', { timeout: 3000 })
+  }).toPass({ timeout: 20_000 })
+})
+
+test('keyboard review, equipment match and overview', async ({ page }) => {
+  await signIn(page, 'reviewer')
+  const id = await mainSubmittal(page)
+  await page.goto(`/submittals/${id}/review`)
+  const finding = page.getByRole('region', { name: 'Finding', exact: true })
+  const title = finding.getByRole('heading', { level: 2 })
+  const findings = page.getByRole('region', { name: 'Findings' })
+
+  // One question for the whole unit, in place of a row for each of its checks.
+  await findings.getByRole('button', { name: /Confirm the equipment match/ }).click()
+  await expect(title).toHaveText('Which submitted unit is RTU-2?')
+  await finding.getByRole('button', { name: 'Confirm match' }).click()
+  await expect(findings.getByRole('button', { name: /Confirm the equipment match/ })).toHaveCount(0)
+
+  await findings.getByRole('searchbox').fill('RTU-4')
+  await findings.getByRole('button', { name: /^Fail/ }).first().click()
+  const before = await title.textContent()
+  await page.keyboard.press('r')
+  await expect(finding.getByRole('textbox', { name: 'Decision comment' })).toBeFocused()
+  await page.keyboard.type('ajk rejected by keyboard')
+  await page.keyboard.press('Control+Enter')
+  await expect(title).not.toHaveText(before ?? '')
+  await expect(page.getByText(/^Rejected:/)).toBeVisible()
+  await page.keyboard.press('?')
+  await expect(page.getByRole('dialog')).toContainText('Next finding')
+  await page.getByRole('dialog').getByRole('checkbox').uncheck()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('o')
+  await expect(page.getByRole('region', { name: 'Overview' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Overview' }).click()
+  await page.getByRole('button', { name: /^RTU-1, Supply airflow/ }).click()
+  await expect(title).toHaveText('RTU-1 Supply airflow')
+})
+
+test('start a review in one step', async ({ page }) => {
+  test.setTimeout(90_000)
+  await signIn(page, 'admin')
+  const from = await projectId(page, 'P-1057')
+  const files = []
+  for (const d of await get<Doc[]>(page, `/documents?project_id=${from}`)) {
+    const file = await page.request.get(`/api/v1/documents/${d.id}/file?revision_id=${d.latest.id}`)
+    files.push({ name: `${d.category === 'SCHEDULE' ? 'schedule' : d.category === 'SPECIFICATION' ? 'spec' : 'catalog'}.pdf`, mimeType: 'application/pdf', buffer: await file.body() })
+  }
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Start a New Review' }).first().click()
+  await page.getByRole('button', { name: 'New project' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('textbox', { name: /Project number/ }).fill('E2E-START')
+  await dialog.getByRole('textbox', { name: /^(Project )?name/i }).fill('One step project')
+  await dialog.getByRole('button', { name: /Create/ }).click()
+  await expect(dialog).toHaveCount(0)
+  await page.getByRole('button', { name: 'Start review' }).click()
+  await expect(page.getByText('Enter a submittal number.')).toBeVisible()
+  await expect(page.getByText(/needs a document that states the requirements/)).toBeVisible()
+  await page.getByLabel('Choose PDF files').setInputFiles(files)
+  await expect(page.getByLabel('Type of schedule.pdf')).toHaveValue('SCHEDULE')
+  await page.getByRole('textbox', { name: /Submittal number/ }).fill('ONE-1')
+  await page.getByRole('button', { name: 'Start review' }).click()
+  await expect(page).toHaveURL(/\/submittals\/[^/]+\/review/, { timeout: 60_000 })
+  await expect(page.getByRole('region', { name: 'Findings' })).toBeVisible()
+})
+
+test('start a review reuses what the project already has', async ({ page }) => {
+  await signIn(page, 'engineer')
+  const project = await projectId(page, 'P-1042')
+  const schedule = (await get<Doc[]>(page, `/documents?project_id=${project}`)).find((d) => d.category === 'SCHEDULE')
+  await page.goto(`/projects/${project}/documents`)
+  await page.goto('/reviews/new')
+  await page.getByRole('combobox', { name: /^Project/ }).selectOption(project)
+  const box = page.getByRole('checkbox', { name: new RegExp(schedule?.title ?? '') })
+  await expect(box).toBeChecked()
+  await box.uncheck()
+  await page.getByRole('textbox', { name: /Submittal number/ }).fill('REUSE-1')
+  await page.getByRole('button', { name: 'Start review' }).click()
+  await expect(page.getByText(/needs a document that states the requirements/)).toBeVisible()
+  await page.getByRole('button', { name: `Use ${schedule?.title}` }).click()
+  await expect(box).toBeChecked()
+  await box.uncheck()
+  const file = await page.request.get(`/api/v1/documents/${schedule?.id}/file?revision_id=${schedule?.latest.id}`)
+  await page.getByLabel('Choose PDF files').setInputFiles({ name: 'copy.pdf', mimeType: 'application/pdf', buffer: await file.body() })
+  await expect(page.getByText(/not uploaded again/)).toBeVisible()
+  await expect(box).toBeChecked()
+  await expect(page.getByRole('list', { name: 'New files' })).toHaveCount(0)
+})
+
+test('evidence, equipment and revision screens show the same source values', async ({ page }) => {
+  await signIn(page, 'reviewer')
+  const project = await projectId(page, 'P-1042')
+  await page.goto(`/projects/${project}/equipment?tag=RTU-4`)
+  await expect(page.getByRole('heading', { name: 'RTU-4' })).toBeVisible()
+  await page.goto(`/projects/${project}/revisions`)
+  await page.getByRole('combobox', { name: 'Document' }).selectOption({ label: 'M-601 Rooftop Unit Schedule (Riverside Medical Office Building)' })
+  await expect(page.getByRole('heading', { name: 'Changed values' })).toBeVisible()
+  await page.getByRole('cell').getByRole('link').first().click()
+  await expect(page).toHaveURL(/\/documents\/.*value=/)
+  await expect(page.getByRole('group', { name: 'Evidence highlights' }).locator('rect').first()).toBeVisible()
+  await page.getByRole('link', { name: /^Evidence for/ }).first().click()
+  await expect(page.getByRole('heading', { name: 'Verification' })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Evidence highlights' }).locator('rect')).toHaveCount(1)
+})
+
+test('new project: upload, process, submit, decide and approve', async ({ page }) => {
+  test.setTimeout(90_000)
+  await signIn(page, 'admin')
+  const [from, to] = [await projectId(page, 'P-1057'), await projectId(page, 'P-1063')]
+  const files = []
+  for (const d of await get<Doc[]>(page, `/documents?project_id=${from}`)) {
+    const file = await page.request.get(`/api/v1/documents/${d.id}/file?revision_id=${d.latest.id}`)
+    files.push({ name: `${d.category === 'SCHEDULE' ? 'schedule' : d.category === 'SPECIFICATION' ? 'spec' : 'catalog'}.pdf`, mimeType: 'application/pdf', buffer: await file.body() })
+  }
+  await page.goto(`/projects/${to}/documents`)
+  await page.getByRole('link', { name: 'Upload' }).first().click()
+  const upload = page.locator('main')
+  await upload.getByLabel('Choose PDF files').setInputFiles([...files, { name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf') }])
+  await expect(upload.getByRole('alert')).toContainText('Not a PDF')
+  await upload.getByRole('button', { name: 'Remove notes.pdf' }).click()
+  await upload.getByRole('button', { name: 'Upload 3 files' }).click()
+  await expect(upload.getByText('3 uploaded')).toBeVisible({ timeout: 20_000 })
+  await expect(upload.getByRole('link', { name: 'Open catalog.pdf' })).toBeVisible({ timeout: 60_000 })
+  await page.goto(`/projects/${to}/documents`)
+  await expect(page.getByRole('table').getByText('Ready')).toHaveCount(3, { timeout: 60_000 })
+
+  await page.goto(`/projects/${to}/submittals`)
+  await page.getByRole('button', { name: 'New submittal' }).first().click()
+  const form = page.getByRole('dialog')
+  await form.getByRole('button', { name: 'Create draft' }).click()
+  await expect(form.getByText('Enter a submittal number.')).toBeVisible()
+  await form.getByRole('textbox', { name: /Submittal number/ }).fill('E2E-1')
+  await form.getByRole('textbox', { name: /^Title/ }).fill('Browser test submittal')
+  for (const name of ['schedule', 'spec', 'catalog']) await form.getByRole('checkbox', { name }).check()
+  await form.getByRole('button', { name: 'Create draft' }).click()
+  await expect(page.getByRole('heading', { name: 'Browser test submittal' })).toBeVisible()
+  await page.getByRole('button', { name: 'Send for review' }).click()
+  await page.getByRole('link', { name: 'Open review' }).click()
+
+  await expect(page.getByRole('region', { name: 'Findings' })).toBeVisible()
+  const submittal = page.url().split('/submittals/')[1]?.split('/')[0]
+  const results = await get<{ findings: { id: string; status: string; issue: string; reason: string }[]; unresolved_count: number }>(page, `/compliance/results?submittal_id=${submittal}`)
+  expect(results.findings.length).toBeGreaterThan(5)
+  expect(results.findings.filter((f) => f.status === 'FAIL')).toEqual([])
+  if (results.unresolved_count === 0) {
+    await page.getByRole('button', { name: 'Official decision' }).click()
+    const decision = page.getByRole('dialog')
+    await decision.getByRole('combobox').selectOption('APPROVED')
+    await decision.getByRole('button', { name: 'Record decision' }).click()
+    await expect(page.getByText('Approved', { exact: true }).first()).toBeVisible()
+  }
+})

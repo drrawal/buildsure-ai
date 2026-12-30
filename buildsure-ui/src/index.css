@@ -1,0 +1,143 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens. Text shades of the status colours are darker than the brand values so small text meets WCAG AA. */
+:root {
+  color-scheme: light;
+  --c-navy: #050f2e;
+  --c-primary: #0b5cff;
+  --c-primary-hover: #0a4ff0;
+  --c-primary-text: #0a48d8;
+  --c-primary-soft: #e6effe;
+  --c-canvas: #eef3fd;
+  --card-shadow: 0 1px 2px rgb(20 50 120 / 6%), 0 4px 16px -4px rgb(20 60 160 / 12%);
+  --c-surface: #ffffff;
+  --c-muted: #eef3fb;
+  --c-line: #dfe7f5;
+  --c-line-strong: #8093b5;
+  --c-ink: #0b1437;
+  --c-ink-soft: #4b5b80;
+  --c-success: #16a34a;
+  --c-success-text: #166534;
+  --c-success-soft: #e9f8ee;
+  --c-danger: #dc2626;
+  --c-danger-text: #b91c1c;
+  --c-danger-soft: #fdecec;
+  --c-warning: #d97706;
+  --c-warning-text: #92400e;
+  --c-warning-soft: #fdf3e1;
+  --c-ai: #7c3aed;
+  --c-ai-text: #6d28d9;
+  --c-ai-soft: #f3edfe;
+}
+.dark {
+  color-scheme: dark;
+  --c-navy: #050d26;
+  --card-shadow: none;
+  --c-primary: #3b82f6;
+  --c-primary-hover: #2563eb;
+  --c-primary-text: #93bbfd;
+  --c-primary-soft: #16295a;
+  --c-canvas: #0a1430;
+  --c-surface: #101c3d;
+  --c-muted: #1c2b50;
+  --c-line: #2a3b66;
+  --c-line-strong: #7488b5;
+  --c-ink: #eef2fb;
+  --c-ink-soft: #b3c0dc;
+  --c-success: #22c55e;
+  --c-success-text: #86efac;
+  --c-success-soft: #12301f;
+  --c-danger: #ef4444;
+  --c-danger-text: #fca5a5;
+  --c-danger-soft: #3a1a1e;
+  --c-warning: #f59e0b;
+  --c-warning-text: #fcd34d;
+  --c-warning-soft: #36270f;
+  --c-ai: #a78bfa;
+  --c-ai-text: #c4b5fd;
+  --c-ai-soft: #281f45;
+}
+@theme {
+  --breakpoint-3xl: 112rem;
+}
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: var(--card-shadow);
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --color-navy: var(--c-navy);
+  --color-primary: var(--c-primary);
+  --color-primary-hover: var(--c-primary-hover);
+  --color-primary-text: var(--c-primary-text);
+  --color-primary-soft: var(--c-primary-soft);
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-ink: var(--c-ink);
+  --color-ink-soft: var(--c-ink-soft);
+  --color-success: var(--c-success);
+  --color-success-text: var(--c-success-text);
+  --color-success-soft: var(--c-success-soft);
+  --color-danger: var(--c-danger);
+  --color-danger-text: var(--c-danger-text);
+  --color-danger-soft: var(--c-danger-soft);
+  --color-warning: var(--c-warning);
+  --color-warning-text: var(--c-warning-text);
+  --color-warning-soft: var(--c-warning-soft);
+  --color-ai: var(--c-ai);
+  --color-ai-text: var(--c-ai-text);
+  --color-ai-soft: var(--c-ai-soft);
+}
+
+@layer base {
+  * { border-color: var(--c-line); }
+  html, body, #root { height: 100%; }
+  body { background: var(--c-canvas); color: var(--c-ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; }
+  button:not(:disabled), [role='button'] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  input[type='checkbox'] { appearance: none; display: inline-grid; place-content: center; border: 1px solid var(--c-line-strong); border-radius: 4px; background: var(--c-surface); }
+  input[type='checkbox']:checked { border-color: var(--c-primary-hover); background: var(--c-primary-hover) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.5 2.7 2.7L12 5.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  input[type='checkbox']:disabled { opacity: 0.5; }
+  @media (forced-colors: active) { input[type='checkbox'] { appearance: auto; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+/* PDF.js text layer: transparent, selectable text placed over the page image. */
+.textLayer { position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial; transform-origin: 0 0; caret-color: transparent; forced-color-adjust: none; text-size-adjust: none; }
+.textLayer :is(span, br) { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+.textLayer > :not(.markedContent), .textLayer .markedContent span:not(.markedContent) { z-index: 1; --font-height: 0; --scale-x: 1; --rotate: 0deg; font-size: calc(var(--text-scale-factor) * var(--font-height)); transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
+.textLayer { --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
+.textLayer .markedContent { display: contents; }
+.textLayer span.found { background: rgb(250 204 21 / 45%); }
+.textLayer ::selection { background: rgb(37 99 235 / 30%); }
+
+@layer base {
+  /* Grid children may shrink, so long text is cut off instead of widening the page. */
+  .grid > * { min-width: 0; }
+}
+
+/* Sign-in pages. The design picture is 1155 by 648 pixels: --c is the size of one of its pixels on this screen, and inside .u
+   Tailwind's spacing step is that pixel, so p-26 means 26 pixels of the design. */
+.auth { letter-spacing: -0.015em; --panel: #f3f6fe; --c: min(1.12px, calc((100vw - 24px) / 305)); --k: calc(100vh / 648); }
+.dark .auth { --panel: #0b1530; }
+@media (width >= 64rem) {
+  .auth { --c: max(1px, min(calc(100vw / 1155), calc(100vh / 648))); --k: max(calc(100vh / 648), calc((100vw - 339 * var(--c)) / 955)); }
+}
+/* Sidebar, top bar and dashboard. Their design picture is 1152 by 649 pixels and works the same way. tx-98 is text of 9.8 pixels
+   in the design, and never smaller than 12 on the screen. */
+.shell { --c: 1.25px; }
+@media (width >= 64rem) { .shell { --c: clamp(1px, min(calc(100vw / 1152), calc(100vh / 649)), 2.1px); } }
+@utility tx-* { font-size: max(12px, calc(--value(integer) * 0.1 * var(--c))); }
+.u { --spacing: var(--c); }
+.auth .u .plain { --spacing: 0.25rem; }
+.picture { --c: var(--k); --spacing: var(--k); width: calc(955 * var(--k)); height: calc(648 * var(--k)); }
+.leader { animation: leader 0.5s ease-out backwards; }
+@keyframes leader { from { opacity: 0; } }
