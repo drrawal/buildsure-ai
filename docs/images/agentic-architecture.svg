@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1290" width="1600" height="1290" font-family="Inter, Segoe UI, Arial, sans-serif"><title>BuildSure AI agentic architecture</title><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="0" y="0" width="1600" height="1290" rx="0" fill="#ffffff" stroke="#ffffff" stroke-width="1.5"/>
+<text x="40" y="52" font-size="30" fill="#0f172a" font-weight="700" text-anchor="start">BuildSure AI: agentic architecture</text>
+<rect x="1190" y="28" width="26" height="18" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="1224" y="43" font-size="14.5" fill="#0f172a" font-weight="400" text-anchor="start">Always on</text>
+<rect x="1330" y="28" width="26" height="18" rx="4" fill="#fff" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="1364" y="43" font-size="14.5" fill="#0f172a" font-weight="400" text-anchor="start">Optional, off by default</text>
+<rect x="40" y="84" width="440" height="92" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="260" y="118" font-size="19" fill="#0f172a" font-weight="700" text-anchor="middle">People</text>
+<text x="260" y="146" font-size="15" fill="#334155" font-weight="400" text-anchor="middle">Engineer, project manager, estimator, contractor</text>
+<rect x="580" y="84" width="440" height="92" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="800" y="118" font-size="19" fill="#0f172a" font-weight="700" text-anchor="middle">Web app</text>
+<text x="800" y="146" font-size="15" fill="#334155" font-weight="400" text-anchor="middle">React: upload, review, ask questions</text>
+<rect x="1120" y="84" width="440" height="92" rx="12" fill="#fff" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1340" y="118" font-size="19" fill="#0f172a" font-weight="700" text-anchor="middle">Other AI programs</text>
+<text x="1340" y="146" font-size="15" fill="#334155" font-weight="400" text-anchor="middle">Connect with a personal token</text>
+<path d="M484 130 H574" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="40" y="216" width="980" height="64" rx="12" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="530" y="243" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">API (FastAPI)</text>
+<text x="530" y="266" font-size="15" fill="#dbeafe" font-weight="400" text-anchor="middle">Sign-in, role checks, records, job queue, audit log</text>
+<rect x="1120" y="216" width="440" height="64" rx="12" fill="#fff" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1340" y="243" font-size="18" fill="#0f172a" font-weight="700" text-anchor="middle">MCP server</text>
+<text x="1340" y="266" font-size="15" fill="#334155" font-weight="400" text-anchor="middle">The same 11 tools, read only</text>
+<path d="M800 180 V210" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M1340 180 V210" fill="none" stroke="#6d28d9" stroke-width="2.5" marker-end="url(#a)" stroke-dasharray="6 5"/>
+<rect x="40" y="322" width="940" height="512" rx="16" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+<text x="64" y="356" font-size="21" fill="#1d4ed8" font-weight="700" text-anchor="start">Review agents</text>
+<text x="210" y="356" font-size="16" fill="#334155" font-weight="400" text-anchor="start">a fixed LangGraph workflow</text>
+<rect x="64" y="374" width="892" height="66" rx="12" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="510" y="401" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">Supervisor agent</text>
+<text x="510" y="425" font-size="15" fill="#dbeafe" font-weight="400" text-anchor="middle">Runs the others in the same order every time. No language model chooses the steps.</text>
+<rect x="64" y="474" width="211" height="336" rx="12" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="80" y="502" font-size="14.5" fill="#1d4ed8" font-weight="700" text-anchor="start">1. Read</text>
+<text x="80" y="527" font-size="16.5" fill="#0f172a" font-weight="700" text-anchor="start">Document agent</text>
+<text x="80" y="553" font-size="14.5" fill="#334155" font-weight="400" text-anchor="start">Reads pages, tables</text>
+<text x="80" y="573" font-size="14.5" fill="#334155" font-weight="400" text-anchor="start">and scans, and finds</text>
+<text x="80" y="593" font-size="14.5" fill="#334155" font-weight="400" text-anchor="start">each value’s position</text>
+<text x="80" y="625" font-size="13" fill="#64748b" font-weight="600" text-anchor="start">Skills</text>
+<rect x="80" y="633" width="179" height="27" rx="13" fill="#dbeafe" stroke="#dbeafe" stroke-width="1.5"/>
+<text x="169.5" y="651.5" font-size="13.5" fill="#1e3a8a" font-weight="500" text-anchor="middle">Document type</text>
+<rect x="80" y="664" width="179" height="27" rx="13" fill="#dbeafe" stroke="#dbeafe" stroke-width="1.5"/>
+<text x="169.5" y="682.5" font-size="13.5" fill="#1e3a8a" font-weight="500" text-anchor="middle">Specifications</text>
+<rect x="80" y="695" width="179" height="27" rx="13" fill="#dbeafe" stroke="#dbeafe" stroke-width="1.5"/>
+<text x="169.5" y="713.5" font-size="13.5" fill="#1e3a8a" font-weight="500" text-anchor="middle">Drawing sheets</text>
+<rect x="80" y="726" width="179" height="27" rx="13" fill="#dbeafe" stroke="#dbeafe" stroke-width="1.5"/>
+<text x="169.5" y="744.5" font-size="13.5" fill="#1e3a8a" font-weight="500" text-anchor="middle">HVAC equipment</text>
+<text x="80" y="780" font-size="13.5" fill="#9f1239" font-weight="500" text-anchor="start">Never judges</text>
+<text x="80" y="798" font-size="13.5" fill="#9f1239" font-weight="500" text-anchor="start">whether it complies</text>
+<path d="M276 642 H289" fill="none" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="291" y="474" width="211" height="336" rx="12" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="307" y="502" font-size="14.5" fill="#1d4ed8" font-weight="700" text-anchor="start">2. Check</text>
+<text x="307" y="527" font-size="16.5" fill="#0f172a" font-weight="700" text-anchor="start">Verification agent</text>
+<text x="307" y="553" font-size="14.5" fill="#334155" font-weight="400" text-anchor="start">Reads every value a</text>
+<text x="307" y="573" font-size="14.5" fill="#334155" font-weight="400" text-anchor="start">second time, by</text>
+<text x="307" y="593" font-size="14.5" fill="#334155" font-weight="400" text-anchor="start">another method</text>
+<text x="307" y="625" font-size="13" fill="#64748b" font-weight="600" text-anchor="start">Skills</text>
+<rect x="307" y="633" width="179" height="27" rx="13" fill="#dbeafe" stroke="#dbeafe" stroke-width="1.5"/>
+<text x="396.5" y="651.5" font-size="13.5" fill="#1e3a8a" font-weight="500" text-anchor="middle">Evidence</text>
+<rect x="307" y="664" width="179" height="27" rx="13" fill="#dbeafe" stroke="#dbeafe" stroke-width="1.5"/>
+<text x="396.5" y="682.5" font-size="13.5" fill="#1e3a8a" font-weight="500" text-anchor="middle">Units</text>
+<text x="307" y="780" font-size="13.5" fill="#9f1239" font-weight="500" text-anchor="start">Never repairs</text>
+<text x="307" y="798" font-size="13.5" fill="#9f1239" font-weight="500" text-anchor="start">a value</text>
+<path d="M503 642 H516" fill="none" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="518" y="474" width="211" height="336" rx="12" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="534" y="502" font-size="14.5" fill="#1d4ed8" font-weight="700" text-anchor="start">3. Save</text>
+<text x="534" y="527" font-size="16.5" fill="#0f172a" font-weight="700" text-anchor="start">Supervisor agent</text>
+<text x="534" y="553" font-size="14.5" fill="#334155" font-weight="400" text-anchor="start">Saves pages, values,</text>
+<text x="534" y="573" font-size="14.5" fill="#334155" font-weight="400" text-anchor="start">and what each</text>
+<text x="534" y="593" font-size="14.5" fill="#334155" font-weight="400" text-anchor="start">agent did</text>
+<text x="534" y="625" font-size="13" fill="#64748b" font-weight="600" text-anchor="start">Skills</text>
+<rect x="534" y="633" width="179" height="27" rx="13" fill="#dbeafe" stroke="#dbeafe" stroke-width="1.5"/>
+<text x="623.5" y="651.5" font-size="13.5" fill="#1e3a8a" font-weight="500" text-anchor="middle">Reporting</text>
+<text x="534" y="780" font-size="13.5" fill="#9f1239" font-weight="500" text-anchor="start">Never hides a</text>
+<text x="534" y="798" font-size="13.5" fill="#9f1239" font-weight="500" text-anchor="start">failed step</text>
+<path d="M730 642 H743" fill="none" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="745" y="474" width="211" height="336" rx="12" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="761" y="502" font-size="14.5" fill="#1d4ed8" font-weight="700" text-anchor="start">4. Review</text>
+<text x="761" y="527" font-size="16.5" fill="#0f172a" font-weight="700" text-anchor="start">HVAC compliance agent</text>
+<text x="761" y="553" font-size="14.5" fill="#334155" font-weight="400" text-anchor="start">Matches equipment</text>
+<text x="761" y="573" font-size="14.5" fill="#334155" font-weight="400" text-anchor="start">and compares values</text>
+<text x="761" y="593" font-size="14.5" fill="#334155" font-weight="400" text-anchor="start">with versioned rules</text>
+<text x="761" y="625" font-size="13" fill="#64748b" font-weight="600" text-anchor="start">Skills</text>
+<rect x="761" y="633" width="179" height="27" rx="13" fill="#dbeafe" stroke="#dbeafe" stroke-width="1.5"/>
+<text x="850.5" y="651.5" font-size="13.5" fill="#1e3a8a" font-weight="500" text-anchor="middle">Submittals</text>
+<rect x="761" y="664" width="179" height="27" rx="13" fill="#dbeafe" stroke="#dbeafe" stroke-width="1.5"/>
+<text x="850.5" y="682.5" font-size="13.5" fill="#1e3a8a" font-weight="500" text-anchor="middle">Units</text>
+<rect x="761" y="695" width="179" height="27" rx="13" fill="#dbeafe" stroke="#dbeafe" stroke-width="1.5"/>
+<text x="850.5" y="713.5" font-size="13.5" fill="#1e3a8a" font-weight="500" text-anchor="middle">HVAC equipment</text>
+<text x="761" y="780" font-size="13.5" fill="#9f1239" font-weight="500" text-anchor="start">Never passes a</text>
+<text x="761" y="798" font-size="13.5" fill="#9f1239" font-weight="500" text-anchor="start">missing value</text>
+<path d="M169 442 V470" fill="none" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M510 284 V318" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1020" y="322" width="540" height="512" rx="16" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="1044" y="356" font-size="21" fill="#6d28d9" font-weight="700" text-anchor="start">Assistant agent</text>
+<text x="1210" y="356" font-size="16" fill="#334155" font-weight="400" text-anchor="start">chooses its own steps</text>
+<rect x="1044" y="374" width="240" height="66" rx="12" fill="#6d28d9" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="1164" y="401" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">Deep Agent</text>
+<text x="1164" y="425" font-size="15" fill="#ede9fe" font-weight="400" text-anchor="middle">Plans and picks tools</text>
+<rect x="1314" y="374" width="222" height="66" rx="12" fill="#fff" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="1425" y="401" font-size="16" fill="#0f172a" font-weight="700" text-anchor="middle">Local language model</text>
+<text x="1425" y="425" font-size="14.5" fill="#334155" font-weight="400" text-anchor="middle">Ollama, on your machine</text>
+<path d="M1288 407 H1309" fill="none" stroke="#6d28d9" stroke-width="2.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="1044" y="474" width="236" height="60" rx="12" fill="#fff" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="1162" y="499" font-size="16" fill="#0f172a" font-weight="700" text-anchor="middle">Document helper</text>
+<text x="1162" y="521" font-size="14.5" fill="#334155" font-weight="400" text-anchor="middle">Finds and quotes pages</text>
+<rect x="1300" y="474" width="236" height="60" rx="12" fill="#fff" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="1418" y="499" font-size="16" fill="#0f172a" font-weight="700" text-anchor="middle">HVAC compliance helper</text>
+<text x="1418" y="521" font-size="14.5" fill="#334155" font-weight="400" text-anchor="middle">Reads values and results</text>
+<path d="M1140 442 V470" fill="none" stroke="#6d28d9" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M1240 442 L1330 470" fill="none" stroke="#6d28d9" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1044" y="560" width="492" height="130" rx="12" fill="#fff" stroke="#ddd6fe" stroke-width="1.5"/>
+<text x="1060" y="585" font-size="16" fill="#6d28d9" font-weight="700" text-anchor="start">11 read-only tools</text>
+<rect x="1060.0" y="596.0" width="148.0" height="27" rx="13" fill="#ede9fe" stroke="#ede9fe" stroke-width="1.5"/>
+<text x="1134.0" y="614.5" font-size="13.5" fill="#4c1d95" font-weight="500" text-anchor="middle">Search documents</text>
+<rect x="1216.0" y="596.0" width="148.0" height="27" rx="13" fill="#ede9fe" stroke="#ede9fe" stroke-width="1.5"/>
+<text x="1290.0" y="614.5" font-size="13.5" fill="#4c1d95" font-weight="500" text-anchor="middle">List equipment</text>
+<rect x="1372.0" y="596.0" width="148.0" height="27" rx="13" fill="#ede9fe" stroke="#ede9fe" stroke-width="1.5"/>
+<text x="1446.0" y="614.5" font-size="13.5" fill="#4c1d95" font-weight="500" text-anchor="middle">Compare a unit</text>
+<rect x="1060.0" y="626.5" width="109.0" height="27" rx="13" fill="#ede9fe" stroke="#ede9fe" stroke-width="1.5"/>
+<text x="1114.5" y="645.0" font-size="13.5" fill="#4c1d95" font-weight="500" text-anchor="middle">Failed checks</text>
+<rect x="1177.0" y="626.5" width="109.0" height="27" rx="13" fill="#ede9fe" stroke="#ede9fe" stroke-width="1.5"/>
+<text x="1231.5" y="645.0" font-size="13.5" fill="#4c1d95" font-weight="500" text-anchor="middle">Missing data</text>
+<rect x="1294.0" y="626.5" width="109.0" height="27" rx="13" fill="#ede9fe" stroke="#ede9fe" stroke-width="1.5"/>
+<text x="1348.5" y="645.0" font-size="13.5" fill="#4c1d95" font-weight="500" text-anchor="middle">Conflicts</text>
+<rect x="1411.0" y="626.5" width="109.0" height="27" rx="13" fill="#ede9fe" stroke="#ede9fe" stroke-width="1.5"/>
+<text x="1465.5" y="645.0" font-size="13.5" fill="#4c1d95" font-weight="500" text-anchor="middle">Revisions</text>
+<rect x="1060.0" y="657.0" width="109.0" height="27" rx="13" fill="#ede9fe" stroke="#ede9fe" stroke-width="1.5"/>
+<text x="1114.5" y="675.5" font-size="13.5" fill="#4c1d95" font-weight="500" text-anchor="middle">Counts</text>
+<rect x="1177.0" y="657.0" width="109.0" height="27" rx="13" fill="#ede9fe" stroke="#ede9fe" stroke-width="1.5"/>
+<text x="1231.5" y="675.5" font-size="13.5" fill="#4c1d95" font-weight="500" text-anchor="middle">Requirements</text>
+<rect x="1294.0" y="657.0" width="109.0" height="27" rx="13" fill="#ede9fe" stroke="#ede9fe" stroke-width="1.5"/>
+<text x="1348.5" y="675.5" font-size="13.5" fill="#4c1d95" font-weight="500" text-anchor="middle">Clashes</text>
+<rect x="1411.0" y="657.0" width="109.0" height="27" rx="13" fill="#ede9fe" stroke="#ede9fe" stroke-width="1.5"/>
+<text x="1465.5" y="675.5" font-size="13.5" fill="#4c1d95" font-weight="500" text-anchor="middle">Late equipment</text>
+<path d="M1162 538 V556" fill="none" stroke="#6d28d9" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M1418 538 V556" fill="none" stroke="#6d28d9" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1044" y="712" width="492" height="98" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+<text x="1060" y="737" font-size="15.5" fill="#9f1239" font-weight="700" text-anchor="start">The answer is thrown away if</text>
+<text x="1060" y="759" font-size="14.5" fill="#4c0519" font-weight="400" text-anchor="start">it used no tool, or states a number that no tool returned,</text>
+<text x="1060" y="779" font-size="14.5" fill="#4c0519" font-weight="400" text-anchor="start">or says that something is approved, compliant or safe.</text>
+<path d="M1290 692 V708" fill="none" stroke="#6d28d9" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M1000 284 C1000 306 1180 296 1180 318" fill="none" stroke="#6d28d9" stroke-width="2.5" marker-end="url(#a)" stroke-dasharray="6 5"/>
+<rect x="40" y="876" width="1520" height="132" rx="16" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+<text x="64" y="908" font-size="20" fill="#0f766e" font-weight="700" text-anchor="start">Shared knowledge</text>
+<rect x="64" y="922" width="284" height="66" rx="12" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="206" y="949" font-size="16.5" fill="#0f172a" font-weight="700" text-anchor="middle">Database</text>
+<text x="206" y="972" font-size="14.5" fill="#334155" font-weight="400" text-anchor="middle">Records, history, jobs</text>
+<rect x="361" y="922" width="284" height="66" rx="12" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="503" y="949" font-size="16.5" fill="#0f172a" font-weight="700" text-anchor="middle">Original files</text>
+<text x="503" y="972" font-size="14.5" fill="#334155" font-weight="400" text-anchor="middle">Never changed</text>
+<rect x="658" y="922" width="284" height="66" rx="12" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="800" y="949" font-size="16.5" fill="#0f172a" font-weight="700" text-anchor="middle">Compliance rules</text>
+<text x="800" y="972" font-size="14.5" fill="#334155" font-weight="400" text-anchor="middle">Versioned, fixed code</text>
+<rect x="955" y="922" width="284" height="66" rx="12" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="1097" y="949" font-size="16.5" fill="#0f172a" font-weight="700" text-anchor="middle">8 written skills</text>
+<text x="1097" y="972" font-size="14.5" fill="#334155" font-weight="400" text-anchor="middle">Methods agents follow</text>
+<rect x="1252" y="922" width="284" height="66" rx="12" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="1394" y="949" font-size="16.5" fill="#0f172a" font-weight="700" text-anchor="middle">Search</text>
+<text x="1394" y="972" font-size="14.5" fill="#334155" font-weight="400" text-anchor="middle">Words; meaning optional</text>
+<path d="M510 840 V870" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M1290 870 V840" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="40" y="1050" width="1520" height="130" rx="16" fill="#fffbeb" stroke="#f59e0b" stroke-width="2.5"/>
+<text x="64" y="1083" font-size="21" fill="#92400e" font-weight="700" text-anchor="start">A person decides</text>
+<text x="240" y="1083" font-size="16" fill="#334155" font-weight="400" text-anchor="start">no agent can approve anything</text>
+<rect x="64" y="1098" width="350" height="64" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="239" y="1124" font-size="16.5" fill="#0f172a" font-weight="700" text-anchor="middle">Findings</text>
+<text x="239" y="1147" font-size="14.5" fill="#334155" font-weight="400" text-anchor="middle">Pass, fail, needs review</text>
+<path d="M416 1130 H434" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="438" y="1098" width="350" height="64" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="613" y="1124" font-size="16.5" fill="#0f172a" font-weight="700" text-anchor="middle">Reviewer</text>
+<text x="613" y="1147" font-size="14.5" fill="#334155" font-weight="400" text-anchor="middle">Accept, reject, correct</text>
+<path d="M790 1130 H808" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="812" y="1098" width="350" height="64" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="987" y="1124" font-size="16.5" fill="#0f172a" font-weight="700" text-anchor="middle">Official decision</text>
+<text x="987" y="1147" font-size="14.5" fill="#334155" font-weight="400" text-anchor="middle">Approve or send back</text>
+<path d="M1164 1130 H1182" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1186" y="1098" width="350" height="64" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="1361" y="1124" font-size="16.5" fill="#0f172a" font-weight="700" text-anchor="middle">Output</text>
+<text x="1361" y="1147" font-size="14.5" fill="#334155" font-weight="400" text-anchor="middle">Reports, RFIs, audit log</text>
+<path d="M800 1012 V1044" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="40" y="1218" font-size="15.5" fill="#0f172a" font-weight="700" text-anchor="start">Safeguards everywhere:</text>
+<text x="220" y="1218" font-size="15.5" fill="#334155" font-weight="400" text-anchor="start">text inside a document is treated as data, never as an instruction. Every value links to its page. Every step of a review is recorded.</text>
+<text x="40" y="1246" font-size="15.5" fill="#0f172a" font-weight="700" text-anchor="start">Status:</text>
+<text x="100" y="1246" font-size="15.5" fill="#334155" font-weight="400" text-anchor="start">the assistant agent has been tested with a simulated model only, not yet with a real one.</text></svg>

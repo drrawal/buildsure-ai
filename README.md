@@ -365,6 +365,14 @@ All pictures show the demo projects, which are synthetic. Click one to enlarge i
 
 ## Architecture
 
+### Agentic architecture
+
+<a href="docs/images/agentic-architecture.png"><img src="docs/images/agentic-architecture.png" alt="Agentic architecture: a fixed workflow of four review agents, an optional assistant agent with read-only tools, shared knowledge, and a person who decides"></a>
+
+- **Review agents** are always on. Four agents work in a fixed order, so the same documents always give the same findings.
+- **The assistant agent** is optional and off by default. A local language model plans its own steps, but its tools can only read.
+- **A person decides.** No agent can approve a submittal.
+
 ### The whole system
 
 The website talks only to the API. The API answers at once and leaves slow work, such as reading a PDF, to a worker. Dashed parts are
