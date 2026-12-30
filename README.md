@@ -8,6 +8,7 @@
 
 <img alt="Python 3.12" src="https://img.shields.io/badge/Python_3.12-3776AB?style=flat-square&logo=python&logoColor=white"> <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white"> <img alt="React 19" src="https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=white"> <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white"> <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white"> <img alt="LangGraph" src="https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white"> <img alt="Playwright tested" src="https://img.shields.io/badge/Playwright_tested-2EAD33?style=flat-square&logo=playwright&logoColor=white">
 
+[About](#about-this-project) ·
 [What it does](#what-it-does) ·
 [Start the app](#start-the-app) ·
 [First review](#your-first-review) ·
@@ -20,8 +21,29 @@
 
 </div>
 
-Upload the equipment schedule and the manufacturer's product data. BuildSure AI reads both, compares them unit by unit, and shows
-you what matches, what does not, and what needs a closer look. **You make every decision.**
+## About this project
+
+BuildSure AI is a web application for mechanical (HVAC) contractors, engineers and project managers.
+
+**The problem.** Before HVAC equipment is ordered, someone must check that the product a supplier offers matches what the project
+asks for. The requirements are spread over drawings, schedules and specifications, and the answers are inside long product PDFs.
+Checking them by hand is slow, and one missed value can mean the wrong unit arrives on site.
+
+**What BuildSure AI does.** You upload the equipment schedule and the manufacturer's product data. It reads both, compares them unit
+by unit, and shows what matches, what does not, and what needs a closer look. Every value links to the exact place on the page
+it came from. The same project also holds your RFIs, drawing revisions, equipment counts, cost estimates and coordination issues.
+
+**Who decides.** You do. The software proposes findings, and a person accepts or rejects them and approves the submittal.
+
+**Who it is for**
+
+| Person | Uses it to |
+|---|---|
+| Engineer or reviewer | Check submittals and decide on each finding |
+| Project manager | See what is late, who is next, and what is holding up an order |
+| Estimator | Count equipment on drawings and price it |
+| Contractor | Send submittals and ask questions |
+| Coordinator | Follow clashes from the building model until they are settled |
 
 > [!IMPORTANT]
 > **Trial version.** Use it for supervised trials, not as the only check. No mechanical expert has approved its rules yet,
